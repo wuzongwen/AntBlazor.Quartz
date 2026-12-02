@@ -1,5 +1,10 @@
 # AntBlazor.Quartz
 可配置钉钉机器人接收错误日志及每日报表等信息。已内置管理员登录功能：未登录时所有页面及接口均不可访问，管理员账号存放于数据库管理员表 SYS_ADMIN（首次启动自动建表并写入默认管理员 admin/123456，可在 appsettings.json 的 SysConfig:DefaultAdminUser/DefaultAdminPassword 中修改；默认密码仅用于初始化，请登录后及时修改库中记录）。密码采用 PBKDF2加盐哈希存储，登录状态通过Cookie保存（默认8小时滑动过期）。
+## 调度时区配置
+
+`appsettings.json` 中的 `Quartz:TimeZoneId` 用于指定 Cron 调度时区，默认 `Asia/Shanghai`（北京时间）。
+Windows（包括 IIS）和 Linux 均支持配置 `Asia/Shanghai` 或 `China Standard Time`，程序会自动使用对应系统的原生时区标识。其他时区应使用部署系统支持的标识。修改配置不会自动更新数据库中已有的 Cron 触发器时区。
+
 # 更新日志
 ## 2022-01-12
 1.已知问题修复 

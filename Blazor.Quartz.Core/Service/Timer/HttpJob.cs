@@ -73,20 +73,6 @@ namespace Blazor.Quartz.Core.Service.Timer
 
             HttpResponseMessage response = null;
 
-            // parse request body if needed
-            Dictionary<string, object> reqData = new Dictionary<string, object>();
-            if (!string.IsNullOrEmpty(requestParameters))
-            {
-                try
-                {
-                    reqData = JsonConvert.DeserializeObject<Dictionary<string, object>>(requestParameters.Trim());
-                }
-                catch
-                {
-                    // leave reqData empty and treat requestParameters as raw string
-                }
-            }
-
             var client = _httpClientFactory?.CreateClient("NoRetryLongRunning") ??
                          (ServiceLocator.ServiceProvider?.GetService(typeof(IHttpClientFactory)) as IHttpClientFactory)?.CreateClient("NoRetryLongRunning") ?? new HttpClient
                          {
@@ -126,10 +112,13 @@ namespace Blazor.Quartz.Core.Service.Timer
                 }
 
                 // add body for Post/Put
-                if ((requestType == RequestTypeEnum.Post || requestType == RequestTypeEnum.Put) && !string.IsNullOrEmpty(requestParameters))
+                if ((requestType == RequestTypeEnum.Post || requestType == RequestTypeEnum.Put)
+                    && !string.IsNullOrWhiteSpace(requestParameters))
                 {
-                    var json = JsonConvert.SerializeObject(reqData.Count > 0 ? reqData : (object)requestParameters);
-                    requestMessage.Content = new StringContent(json, Encoding.UTF8, "application/json");
+                    requestMessage.Content = new StringContent(
+                        requestParameters.Trim(),
+                        Encoding.UTF8,
+                        "application/json");
                 }
 
                 // prepare cancellation token: link job/context token with per-request timeout if configured

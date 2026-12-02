@@ -179,6 +179,21 @@ namespace Blazor.Quartz.Core.Service.Timer
         }
 
         /// <summary>
+        /// 宿主退出时永久关闭调度器，并等待正在执行的任务结束。
+        /// </summary>
+        public async Task ShutdownScheduleAsync()
+        {
+            if (scheduler == null || scheduler.IsShutdown)
+            {
+                return;
+            }
+
+            Log.Information("任务调度正在关闭，等待正在执行的任务结束！");
+            await scheduler.Shutdown(waitForJobsToComplete: true);
+            Log.Information("任务调度已关闭！");
+        }
+
+        /// <summary>
         /// 添加一个工作调度
         /// </summary>
         /// <param name="entity"></param>
@@ -746,7 +761,9 @@ namespace Blazor.Quartz.Core.Service.Timer
                    .WithIdentity(entity.JobName, entity.JobGroup)
                    .StartAt(entity.BeginTime)//开始时间
                                              //.EndAt(entity.EndTime)//结束时间
-                   .WithCronSchedule(entity.Cron, cronScheduleBuilder => cronScheduleBuilder.WithMisfireHandlingInstructionFireAndProceed())//指定cron表达式
+                   .WithCronSchedule(entity.Cron, cronScheduleBuilder => cronScheduleBuilder
+                       .InTimeZone(AppConfig.CronTimeZone)
+                       .WithMisfireHandlingInstructionFireAndProceed())//指定cron表达式
                    .ForJob(entity.JobName, entity.JobGroup)//作业名称
                    .Build();
         }

@@ -25,7 +25,8 @@ namespace Blazor.Quartz.Web.Extensions
 
         public Task StopAsync(CancellationToken cancellationToken)
         {
-            return Task.CompletedTask;
+            // 调度器必须先于宿主的依赖注入容器关闭。
+            return schedulerCenter.ShutdownScheduleAsync();
         }
     }
 }
